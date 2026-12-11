@@ -5,6 +5,7 @@ import {
   BOOSTER_FULL_SCAN_RETRY_OPTIONS,
 } from '@storix/shared'
 import type { BoosterFullService } from '../features/push/booster-full.service'
+import { BACKGROUND_WORK_OPTIONS, MINUTE_CRON_RETENTION_OPTIONS } from './work-options'
 import type { WorkerLogger } from '../lib/logger'
 
 const SCAN_CRON = '* * * * *'
@@ -33,7 +34,10 @@ export async function ensureBoosterFullScanQueue(
       )
     }
   }
-  await boss.updateQueue(BOOSTER_FULL_SCAN_JOB, BOOSTER_FULL_SCAN_RETRY_OPTIONS)
+  await boss.updateQueue(BOOSTER_FULL_SCAN_JOB, {
+    ...BOOSTER_FULL_SCAN_RETRY_OPTIONS,
+    ...MINUTE_CRON_RETENTION_OPTIONS,
+  })
 }
 
 /** Schedules the booster-full scan every minute and subscribes its service. */
@@ -42,7 +46,7 @@ export async function registerBoosterFullScanJob(
   service: BoosterFullService,
 ): Promise<void> {
   await boss.schedule(BOOSTER_FULL_SCAN_JOB, SCAN_CRON, null)
-  await boss.work(BOOSTER_FULL_SCAN_JOB, { batchSize: 1 }, async ([job]) => {
+  await boss.work(BOOSTER_FULL_SCAN_JOB, BACKGROUND_WORK_OPTIONS, async ([job]) => {
     await service.scan(job?.signal)
   })
 }
