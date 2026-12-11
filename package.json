@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --filter @storix/shared test",
+    "test": "pnpm --filter @storix/shared --filter @storix/worker test",
     "db:generate": "pnpm --filter @storix/db db:generate",
     "db:migrate": "pnpm --filter @storix/db db:migrate",
     "dev:db": "docker compose up -d postgres minio minio-init",

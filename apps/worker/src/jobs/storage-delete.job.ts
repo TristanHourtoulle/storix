@@ -1,6 +1,7 @@
 import type { JobWithMetadata, PgBoss } from 'pg-boss'
 import { STORAGE_DELETE_JOB, storageDeletePayloadSchema } from '@storix/shared'
 import type { StorageDeleteService } from '../features/storage/storage-delete.service'
+import { BACKGROUND_WORK_OPTIONS } from './work-options'
 import type { WorkerLogger } from '../lib/logger'
 
 /** Subscribes the storage delete service to the storage.delete queue. */
@@ -11,7 +12,7 @@ export async function registerStorageDeleteJob(
 ): Promise<void> {
   await boss.work(
     STORAGE_DELETE_JOB,
-    { batchSize: 1, includeMetadata: true },
+    { ...BACKGROUND_WORK_OPTIONS, includeMetadata: true },
     async (jobs: JobWithMetadata<unknown>[]) => {
       for (const job of jobs) {
         const payload = storageDeletePayloadSchema.safeParse(job.data)

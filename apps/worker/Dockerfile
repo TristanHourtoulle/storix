@@ -34,6 +34,16 @@ RUN pnpm install --frozen-lockfile --prod --filter @storix/worker...
 
 FROM base AS runtime
 ENV NODE_ENV=production
+# glibc malloc keeps the native memory sharp frees between images, so RSS only ratchets up.
+# jemalloc returns it to the OS; the background thread purges it even while the worker is idle.
+# The symlink gives LD_PRELOAD one path on both amd64 and arm64.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libjemalloc2 \
+ && rm -rf /var/lib/apt/lists/* \
+ && ln -s "$(dpkg -L libjemalloc2 | grep '/libjemalloc\.so\.2$')" /usr/local/lib/libjemalloc.so.2 \
+ && test -e /usr/local/lib/libjemalloc.so.2
+ENV LD_PRELOAD=/usr/local/lib/libjemalloc.so.2 \
+    MALLOC_CONF=background_thread:true
 COPY pnpm-workspace.yaml ./
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=prod-deps /app/apps/worker/node_modules ./apps/worker/node_modules
