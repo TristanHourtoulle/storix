@@ -120,7 +120,6 @@ describe('worker polling', () => {
       SERIES_ROLLOVER_JOB,
       SERIES_EVENT_PUSH_JOB,
       BOOSTER_FULL_SCAN_JOB,
-      MOMENTS_TICK_JOB,
     ]
     for (const queue of backgroundQueues) {
       expect(workOptionsOf(fake, queue), queue).toMatchObject({
@@ -139,6 +138,7 @@ describe('worker polling', () => {
       MEDIA_PUBLISH_JOB,
       RARITY_RECOMPUTE_JOB,
       EMBLEMS_EVALUATE_JOB,
+      MOMENTS_TICK_JOB,
     ]) {
       const options = workOptionsOf(fake, queue)
       expect(options, queue).toBeDefined()
